@@ -1,5 +1,5 @@
-import { ProbeResult } from "./types.js";
-import { validateUrl } from "./validation.js";
+import type { ProbeResult } from "./types.ts";
+import { validateUrl } from "./validation.ts";
 export async function getFetchResult(url: URL, lineNumber: number, urlString: string): Promise<ProbeResult> {
     let response: Response;
     try {

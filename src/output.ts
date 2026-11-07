@@ -1,5 +1,5 @@
 import { WriteStream } from "node:fs";
-import { ProbeResult } from "./types.js";
+import type { ProbeResult } from "./types.ts";
 import { once } from "node:events";
 
 export async function writeResult(ws: WriteStream, result: ProbeResult): Promise<void> {

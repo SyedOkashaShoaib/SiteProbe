@@ -1,11 +1,11 @@
-
-import { processFile } from "./processfile.js";
-
-
+import { processFile } from "./processfile.ts";
+import { parseArgv } from "./cli.ts";
 
 
 try {
-    await processFile("D:\\work\\siteprobe\\results\\results.ndjson", "D:\\work\\siteprobe\\file.txt", new Set(['http:', 'https:'])); //add result path later
+    const argumentArray = process.argv.slice(2);
+    console.log(parseArgv(process.argv.splice(2)));
+    // await processFile("D:\\work\\siteprobe\\results\\results.ndjson", "D:\\work\\siteprobe\\file.txt", new Set(['http:', 'https:'])); //add result path later
 
 }
 catch (error: unknown) {

@@ -1,4 +1,4 @@
-import { UrlValidationResult } from "./types.js";
+import type { UrlValidationResult } from "./types.ts";
 export function validateUrl(siteUrl: string, supportedProtocolSet: Set<string>): UrlValidationResult {
     let url: URL;
     try {

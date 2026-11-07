@@ -1,7 +1,7 @@
 import { createReadStream, createWriteStream } from "node:fs";
 import * as readline from "node:readline/promises";
-import { processProbeInput } from "./probe.js";
-import { writeResult } from "./output.js";
+import { processProbeInput } from "./probe.ts";
+import { writeResult } from "./output.ts";
 import { finished } from "node:stream/promises";
 export async function processFile(resultPath: string, inputPath: string, supportedProtocolSet: Set<string>) {
     let lineNumber = 0; //every time this function is called, linenumber is resset to zero. Therefore, for each file -> call this function -> lineNum === 0.
@@ -37,13 +37,12 @@ export async function processFile(resultPath: string, inputPath: string, support
 
     try {
         for await (const line of rl) {
-            console.log("Inside the loop");
             lineNumber += 1;
             const siteUrl = line.trim()
             if (siteUrl.length !== 0) {
                 const raceResult = await Promise.race([processProbeInput(siteUrl, lineNumber, supportedProtocolSet), writeStreamFailurePromise]);
                 if (raceResult instanceof Error) {
-                    throw raceResult; //temporary, only for debugging.
+                    throw raceResult;
                 }
                 else {
                     await writeResult(ws, raceResult);

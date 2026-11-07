@@ -25,3 +25,8 @@ export type UrlValidationResult = {
     kind: "invalid_url",
     error: "malformed_url" | "unsupported_protocol"
 };
+
+export type CliArguments = { 
+    input: string,
+    output: string
+}
