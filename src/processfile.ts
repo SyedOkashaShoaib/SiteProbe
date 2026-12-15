@@ -59,7 +59,7 @@ export async function processFile(resultPath: string, inputPath: string, support
         //  -> opening fails with ENOENT -> ReadStream emits "error" -> readline emits "error"
         // the pending iterator.next() promise rejects 
         // The rejected promise is then handled by the caller. 
-        // Therefore no need for catch here. */
+        // */
         ws.end();
         await finished(ws);
     }

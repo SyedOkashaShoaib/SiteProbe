@@ -3,7 +3,7 @@ import { parseArgv } from "./cli.ts";
 
 
 try {
-    const filePaths = parseArgv(process.argv.splice(2));
+    const filePaths = parseArgv(process.argv.slice(2));
     const allowedProtocolSet = new Set(['http:', 'https:']);
     await processFile(
         filePaths.output,
