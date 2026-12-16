@@ -3,6 +3,8 @@ import * as readline from "node:readline/promises";
 import { processProbeInput } from "./probe.ts";
 import { writeResult } from "./output.ts";
 import { finished } from "node:stream/promises";
+import type { ProbeResult } from "./types.ts";
+const BOUND = 3;
 export async function processFile(resultPath: string, inputPath: string, supportedProtocolSet: Set<string>) {
     let lineNumber = 0; //every time this function is called, linenumber is resset to zero. Therefore, for each file -> call this function -> lineNum === 0.
     //**
@@ -13,6 +15,7 @@ export async function processFile(resultPath: string, inputPath: string, support
         flags: 'r',
         encoding: 'utf-8'
     });
+    const inflightReq = new Map<number, Promise<ProbeResult>>();
     //check the path before passing it as an arg to the function. 
     //**createReadStream creates ReadStream obj, and immediately returns it. It schedules the actual 
     // file opening for later. The obj is returned immediately. THerefore any file opening related errors
@@ -40,15 +43,21 @@ export async function processFile(resultPath: string, inputPath: string, support
             lineNumber += 1;
             const siteUrl = line.trim()
             if (siteUrl.length !== 0) {
-                const raceResult = await Promise.race([processProbeInput(siteUrl, lineNumber, supportedProtocolSet), writeStreamFailurePromise]);
-                if (raceResult instanceof Error) {
-                    throw raceResult;
+                if (inflightReq.size >= BOUND) {
+                    const raceResult = await Promise.race([...inflightReq.values(), writeStreamFailurePromise]);
+                    if (raceResult instanceof Error) {
+                        throw raceResult;
+                    }
+                    else {
+                        inflightReq.delete(raceResult['lineNumber']);
+                        await writeResult(ws, raceResult);
+                    }
                 }
-                else {
-                    await writeResult(ws, raceResult);
-                }
+                const req = processProbeInput(siteUrl, lineNumber, supportedProtocolSet);
+                inflightReq.set(lineNumber, req);
 
             }
+           
         }//**
         //for-await asks for a line -> iterator waits -> ReadStream produces chunks -> readline constructs a complete line
         //-> iterator.next() resolves -> loop body processes the line ->  for-await asks for another line
@@ -60,6 +69,14 @@ export async function processFile(resultPath: string, inputPath: string, support
         // the pending iterator.next() promise rejects 
         // The rejected promise is then handled by the caller. 
         // */
+        while (inflightReq.size > 0) { // letting it all out ;)
+            const result = await Promise.race([...inflightReq.values(), writeStreamFailurePromise]);
+            if (result instanceof Error) {
+                throw result;
+            }
+            inflightReq.delete(result['lineNumber']);
+            await writeResult(ws, result);
+        }
         ws.end();
         await finished(ws);
     }
